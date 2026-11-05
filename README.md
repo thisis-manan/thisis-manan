@@ -28,7 +28,7 @@ I'm **Manan Agarwal**, a full-stack software engineer who enjoys building reliab
 
 | Project | Contribution | Pull Request |
 | :--- | :--- | :--- |
-| **[Kyverno](https://github.com/kyverno/kyverno)**<br/><sub>CNCF ·  Policy Engine</sub> | Prevent Helm uninstall from garbage-collecting legacy policy data| [![PR #4137](https://img.shields.io/badge/%2317494-merged-8957e5?style=flat-square&logo=github&logoColor=white)](https://github.com/kyverno/kyverno/pull/17494) |
+| **[Kyverno](https://github.com/kyverno/kyverno)**<br/><sub>CNCF ·  Policy Engine</sub> | Prevent Helm uninstall from garbage-collecting legacy policy data| [![PR #17494](https://img.shields.io/badge/%2317494-merged-8957e5?style=flat-square&logo=github&logoColor=white)](https://github.com/kyverno/kyverno/pull/17494) |
 | **[Jaeger UI](https://github.com/jaegertracing/jaeger-ui)**<br/><sub>CNCF · Distributed Tracing</sub> | Migrated the build tooling from **npm → pnpm** | [![PR #4137](https://img.shields.io/badge/%234137-merged-8957e5?style=flat-square&logo=github&logoColor=white)](https://github.com/jaegertracing/jaeger-ui/pull/4137) |
 | **[Jaeger UI](https://github.com/jaegertracing/jaeger-ui)**<br/><sub>CNCF · Distributed Tracing</sub> |Prevent incorrect partial rounding-up of durations | [![PR #4247](https://img.shields.io/badge/%234247-merged-8957e5?style=flat-square&logo=github&logoColor=white)](https://github.com/jaegertracing/jaeger-ui/pull/4247) |
 | **[Studio JSON Schema](https://github.com/ioflux-org/studio-json-schema)**<br/><sub>Schema Tooling</sub> | Added an `F` keyboard shortcut to toggle fullscreen | [![PR #355](https://img.shields.io/badge/%23355-merged-8957e5?style=flat-square&logo=github&logoColor=white)](https://github.com/ioflux-org/studio-json-schema/pull/355) |
