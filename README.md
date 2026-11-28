@@ -28,6 +28,7 @@ I'm **Manan Agarwal**, a full-stack software engineer who enjoys building reliab
 
 | Project | Contribution | Pull Request |
 | :--- | :--- | :--- |
+| **[Jaeger](https://github.com/jaegertracing/jaeger)**<br/><sub>CNCF · Distributed Tracing</sub> | Use resource attributes in shipped telemetry configs | [![PR #10244](https://img.shields.io/badge/%2310244-merged-8957e5?style=flat-square&logo=github&logoColor=white)](https://github.com/jaegertracing/jaeger/pull/10244) |
 | **[Kyverno](https://github.com/kyverno/kyverno)**<br/><sub>CNCF ·  Policy Engine</sub> | Accept `cel.bind` in PolicyException admission validation | [![PR #18764](https://img.shields.io/badge/%2318764-merged-8957e5?style=flat-square&logo=github&logoColor=white)](https://github.com/kyverno/kyverno/pull/18764) |
 | **[Jaeger](https://github.com/jaegertracing/jaeger)**<br/><sub>CNCF · Distributed Tracing</sub> | Seed storage exporter queue defaults on unmarshal | [![PR #10139](https://img.shields.io/badge/%2310139-merged-8957e5?style=flat-square&logo=github&logoColor=white)](https://github.com/jaegertracing/jaeger/pull/10139) |
 | **[Kyverno](https://github.com/kyverno/kyverno)**<br/><sub>CNCF ·  Policy Engine</sub> | Skip policy events for dry-run admission requests | [![PR #18593](https://img.shields.io/badge/%2318593-merged-8957e5?style=flat-square&logo=github&logoColor=white)](https://github.com/kyverno/kyverno/pull/18593) |
