@@ -28,6 +28,7 @@ I'm **Manan Agarwal**, a full-stack software engineer who enjoys building reliab
 
 | Project | Contribution | Pull Request |
 | :--- | :--- | :--- |
+| **[ORAS](https://github.com/oras-project/oras)**<br/><sub>CNCF · OCI Artifacts</sub> | Show byte progress while checking each node | [![PR #2442](https://img.shields.io/badge/%232442-merged-8957e5?style=flat-square&logo=github&logoColor=white)](https://github.com/oras-project/oras/pull/2442) |
 | **[ORAS](https://github.com/oras-project/oras)**<br/><sub>CNCF · OCI Artifacts</sub> | Check several tags of one repository in a single command | [![PR #2440](https://img.shields.io/badge/%232440-merged-8957e5?style=flat-square&logo=github&logoColor=white)](https://github.com/oras-project/oras/pull/2440) |
 | **[ORAS Go](https://github.com/oras-project/oras-go)**<br/><sub>CNCF · OCI Artifacts</sub> | Pin GitHub Actions to commit SHAs on the v2 branch | [![PR #1822](https://img.shields.io/badge/%231822-merged-8957e5?style=flat-square&logo=github&logoColor=white)](https://github.com/oras-project/oras-go/pull/1822) |
 | **[ORAS Go](https://github.com/oras-project/oras-go)**<br/><sub>CNCF · OCI Artifacts</sub> | Update GitHub Actions on the v2 branch with Dependabot | [![PR #1819](https://img.shields.io/badge/%231819-merged-8957e5?style=flat-square&logo=github&logoColor=white)](https://github.com/oras-project/oras-go/pull/1819) |
