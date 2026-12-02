@@ -28,6 +28,10 @@ I'm **Manan Agarwal**, a full-stack software engineer who enjoys building reliab
 
 | Project | Contribution | Pull Request |
 | :--- | :--- | :--- |
+| **[ORAS Go](https://github.com/oras-project/oras-go)**<br/><sub>CNCF · OCI Artifacts</sub> | Enforce conventional commit PR titles on the v2 branch | [![PR #1841](https://img.shields.io/badge/%231841-merged-8957e5?style=flat-square&logo=github&logoColor=white)](https://github.com/oras-project/oras-go/pull/1841) |
+| **[ORAS](https://github.com/oras-project/oras)**<br/><sub>CNCF · OCI Artifacts</sub> | Title CLI release pull requests to match the ORAS Go release format | [![PR #2452](https://img.shields.io/badge/%232452-merged-8957e5?style=flat-square&logo=github&logoColor=white)](https://github.com/oras-project/oras/pull/2452) |
+| **[ORAS Go](https://github.com/oras-project/oras-go)**<br/><sub>CNCF · OCI Artifacts</sub> | Add an opt-in limit for unpacking directory layers | [![PR #1838](https://img.shields.io/badge/%231838-merged-8957e5?style=flat-square&logo=github&logoColor=white)](https://github.com/oras-project/oras-go/pull/1838) |
+| **[ORAS Go](https://github.com/oras-project/oras-go)**<br/><sub>CNCF · OCI Artifacts</sub> | Reuse ClientBuilder connection pools | [![PR #1833](https://img.shields.io/badge/%231833-merged-8957e5?style=flat-square&logo=github&logoColor=white)](https://github.com/oras-project/oras-go/pull/1833) |
 | **[ORAS](https://github.com/oras-project/oras)**<br/><sub>CNCF · OCI Artifacts</sub> | Check an artifact together with its referrers | [![PR #2445](https://img.shields.io/badge/%232445-merged-8957e5?style=flat-square&logo=github&logoColor=white)](https://github.com/oras-project/oras/pull/2445) |
 | **[ORAS](https://github.com/oras-project/oras)**<br/><sub>CNCF · OCI Artifacts</sub> | Show byte progress while checking each node | [![PR #2442](https://img.shields.io/badge/%232442-merged-8957e5?style=flat-square&logo=github&logoColor=white)](https://github.com/oras-project/oras/pull/2442) |
 | **[ORAS](https://github.com/oras-project/oras)**<br/><sub>CNCF · OCI Artifacts</sub> | Check several tags of one repository in a single command | [![PR #2440](https://img.shields.io/badge/%232440-merged-8957e5?style=flat-square&logo=github&logoColor=white)](https://github.com/oras-project/oras/pull/2440) |
@@ -65,5 +69,3 @@ I'm **Manan Agarwal**, a full-stack software engineer who enjoys building reliab
 [![Portfolio](https://img.shields.io/badge/Portfolio-0A0A0A?style=for-the-badge&logo=vercel&logoColor=white)](PORTFOLIO_URL_TODO)
 
 TODO: replace RESUME_URL_TODO and PORTFOLIO_URL_TODO with your real links -->
-
-<img width="0" height="0" alt="" src="https://komarev.com/ghpvc/?username=thisis-manan&style=flat&color=00000000" />
