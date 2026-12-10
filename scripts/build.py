@@ -15,8 +15,8 @@ from fontTools.ttLib import TTFont
 
 from common import (AMBIENT_CSS, ASSETS, FACES, FONTS, HERE, NIGHT, ROOT, THEMES, cloud, dot_paths, frame_clip, panel,
                     reveal_loop_css, sparkle, spin_css, svg, veil)
-from profile import (COPYRIGHT, EXCLUDE_REPOS, FOOTER_ALT, FOOTER_LINES, GITHUB_USER, LINKS, NAME, OSS_HEADING, ROLE,
-                    STACK, TOOLBOX_ASIDE, TOOLBOX_HEADING)
+from profile import (FOOTER_ALT, FOOTER_LINES, LINKS, NAME, OSS_HEADING, ROLE, STACK, TOOLBOX_HEADING,
+                    search_query)
 
 ICONS = json.loads((HERE / "icons.json").read_text())["icons"]
 W = 1200
@@ -330,14 +330,12 @@ def toolbox(theme: str) -> str:
     # simply continues the page.
     curve = theme == "light"
     corner = cloud(random.Random(31), [(1040, 70, 190, 48, 2), (1140, 145, 70, 40, 1)], 900, (0.85, 1.05, 1.3))
-    label_def, label_veil = veil("label", t["paper"], [(0, 0.95), (0.6, 0.85), (1, 0)], W, h, radial=(1040, 106, 210, 46))
     head = [panel(W, h, t["paper"], t["edge"], bottom=curve, under=NIGHT["paper"] if curve else None),
             '<defs><filter id="mono"><feColorMatrix type="saturate" values="0"/></filter>'
-            f'{frame_clip(W, h, bottom=curve)}{label_def}</defs>',
-            f'<g clip-path="url(#frame)"><g class="driftB">{dot_paths(corner, t["ink"], 0.38)}</g>{label_veil}</g>',
+            f'{frame_clip(W, h, bottom=curve)}</defs>',
+            f'<g clip-path="url(#frame)"><g class="driftB">{dot_paths(corner, t["ink"], 0.38)}</g></g>',
             sparkle(64, 112, 34, t["ink"]),
             f'<text x="114" y="112" class="display" font-size="60" letter-spacing="-1.2" fill="{t["ink"]}">{escape(TOOLBOX_HEADING)}</text>',
-            f'<text x="{W - 64}" y="112" text-anchor="end" class="sans" font-size="20" fill="{t["gray"]}">{escape(TOOLBOX_ASIDE)}</text>',
             hairline(164, 64, W - 64, t["hair"])]
     return svg(W, h, "".join(head + body), "✦ " + TOOLBOX_HEADING + ": " + "; ".join(f"{l}: {', '.join(n for _, n in i)}" for l, i in STACK),
                faces=("display", "sans"), css=AMBIENT_CSS)
@@ -348,7 +346,7 @@ def toolbox(theme: str) -> str:
 def footer(theme: str) -> str:
     # Dark theme: the footer continues the page in its own colors. Light theme: a dark band under the curve.
     n = dict(NIGHT) if theme == "light" else {**NIGHT, "paper": THEMES["dark"]["paper"], "edge": THEMES["dark"]["edge"]}
-    h = 440
+    h = 380
     size, x0, chip_w, chip_h = 64, 64, 68, 46
     space = text_width(" ", "display", size)
     rng = random.Random(41)
@@ -379,8 +377,6 @@ def footer(theme: str) -> str:
                             f'style="animation-delay:{delay:.2f}s">{escape(token)}</text>')
                 x += text_width(token, "display", size, -1.5) + space
             delay += 0.09
-    body.append(f'<line x1="64" y1="360" x2="{W - 64}" y2="360" stroke="{n["hair"]}"/>')
-    body.append(f'<text x="64" y="402" class="sans" font-size="19" fill="{n["gray"]}">{escape(COPYRIGHT)}</text>')
     css = reveal_loop_css("#3B3833", n["ink"], 18) + AMBIENT_CSS + spin_css(period, 24)
     return svg(W, h, "".join(body), FOOTER_ALT, faces=("display", "sans"), css=css)
 
@@ -410,9 +406,7 @@ def readme(strip_widths: list[float]) -> str:
     shares.append(round(100 - sum(shares), 3))
     links = "".join(f'<a href="{url}">{picture(f"link-{i + 1}", label, f"{share}%")}</a>'
                     for i, ((url, label, _), share) in enumerate(zip(LINKS, shares)))
-    query = f"is:pr is:merged author:{GITHUB_USER} -user:{GITHUB_USER}"
-    query += "".join(f" -repo:{repo}" for repo in EXCLUDE_REPOS)
-    search = "https://github.com/search?q=" + urllib.parse.quote(query, safe="") + "&amp;type=pullrequests"
+    search = "https://github.com/search?q=" + urllib.parse.quote(search_query()) + "&amp;type=pullrequests"
     lines = [
         picture("hero", f"{NAME}. {ROLE}."),
         links,

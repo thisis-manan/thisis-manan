@@ -1,14 +1,6 @@
-"""Render the open source card from the GitHub API, for both themes.
+"""Draw the merged-pull-request card.
 
 What to show is set in scripts/profile.py. Run: python3 scripts/oss.py
-
-Lists pull requests by USER to repositories they don't own: merged ones first,
-then shipped ones, then open ones. A pull request is shipped when it was closed
-unmerged by a commit (or a merged pull request) that credits USER as an author
-or co-author, as maintainers do when they land outside work in their own pull
-request. Other closed, unmerged pull requests are left out.
-
-Usage: GITHUB_TOKEN=... python3 scripts/oss.py
 """
 
 import base64
@@ -23,15 +15,14 @@ from html import escape
 
 from build import text_width
 from common import AMBIENT_CSS, ASSETS, THEMES, cloud, dot_paths, frame_clip, panel, sparkle, svg, veil
-from profile import CNCF_ORGS, EXCLUDE_REPOS, GITHUB_USER, OSS_HEADING, PINNED
+from profile import CNCF_ORGS, EXCLUDE_REPOS, OSS_HEADING, PINNED, SHOWN, search_query
 
 EXCLUDED = set(EXCLUDE_REPOS)
 CNCF_LIST = "https://raw.githubusercontent.com/cncf/devstats/master/projects.yaml"
 TOKEN = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
 W = 1200
-# Widths of the status labels at 19px in the medium sans, measured with build.text_width.
-LABEL_WIDTH = {"Open": 49.0, "Merged": 70.7, "Shipped": 75.1}
-LABEL = {"merged": "Merged", "shipped": "Shipped", "open": "Open"}
+# Width of the word "Merged" at 19px in the medium sans.
+MERGED_WIDTH = 70.7
 
 
 @cache
@@ -87,45 +78,11 @@ def avatar(owner: str) -> str:
     return f"data:{mime};base64,{base64.b64encode(data).decode()}"
 
 
-CLOSER = """query($owner: String!, $name: String!, $number: Int!) {
-  repository(owner: $owner, name: $name) { pullRequest(number: $number) {
-    timelineItems(itemTypes: [CLOSED_EVENT], last: 1) { nodes { ... on ClosedEvent { createdAt closer {
-      ... on Commit { authors(first: 20) { nodes { user { login } } } }
-      ... on PullRequest { merged mergeCommit { authors(first: 20) { nodes { user { login } } } } }
-    } } } }
-  } }
-}"""
-
-
-# Closed pull requests a maintainer landed as their own pull request, crediting USER in its description
-# rather than in a commit: (repo, number) -> the maintainer's pull request. Shipped once that one merges.
-CREDITED = {}
-
-
-def shipped_at(repo: str, number: int) -> str | None:
-    """When a closed, unmerged pull request was closed by a commit or merged pull request crediting USER."""
-    if (repo, number) in CREDITED:
-        return api(f"https://api.github.com/repos/{repo}/pulls/{CREDITED[repo, number]}").get("merged_at")
-    if not TOKEN:  # the GraphQL API needs a token
-        return None
-    owner, name = repo.split("/", 1)
-    query = json.dumps({"query": CLOSER, "variables": {"owner": owner, "name": name, "number": number}}).encode()
-    req = urllib.request.Request("https://api.github.com/graphql", data=query, headers={
-        "Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json", "User-Agent": "profile-readme"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        pr = ((json.load(r).get("data") or {}).get("repository") or {}).get("pullRequest") or {}
-    events = [e for e in pr.get("timelineItems", {}).get("nodes", []) if e]
-    if not events:
-        return None
-    closer = events[-1].get("closer") or {}
-    commit = closer if "authors" in closer else (closer.get("mergeCommit") or {}) if closer.get("merged") else {}
-    logins = {((a or {}).get("user") or {}).get("login") for a in (commit.get("authors") or {}).get("nodes", [])}
-    return events[-1]["createdAt"] if GITHUB_USER in logins else None
-
-
 def pull_requests() -> list[dict]:
-    excluded = " ".join(f"-repo:{repo}" for repo in EXCLUDE_REPOS)
-    q = urllib.parse.quote(f"is:pr is:merged author:{GITHUB_USER} -user:{GITHUB_USER} {excluded}")
+    skipped = [f"{repo}#{number}" for repo, number in PINNED if repo in EXCLUDED]
+    if skipped:
+        print("Pinned pull requests in EXCLUDE_REPOS are skipped:", ", ".join(skipped))
+    q = urllib.parse.quote(search_query())
     items = []
     for page in range(1, 11):  # the search API stops at 1000 results
         batch = api(f"https://api.github.com/search/issues?q={q}&sort=created&order=desc&per_page=100&page={page}")["items"]
@@ -178,11 +135,6 @@ def title_spans(title: str, limit: int, code_color: str) -> str:
     return "".join(out)
 
 
-# The card lists the first SHOWN pull requests and sums up the rest in a last row; the whole card links to the
-# full list on GitHub.
-SHOWN = 15
-
-
 def pin_mark(x: float, y: float, color: str) -> str:
     """A 14px pin. x, y is the top-left of the icon."""
     return (f'<g transform="translate({x:.1f} {y:.1f}) scale(.58)" fill="none" stroke="{color}" '
@@ -206,7 +158,9 @@ def card(theme: str, prs: list[dict], avatars: dict[str, str]) -> str:
     projects = len({p["repo"] for p in prs})
     cncf_set = cncf_orgs()
     cncf = sum(p["repo"].split("/", 1)[0] in cncf_set for p in prs)
-    summary = f"{len(prs)} merged pull requests across {projects} projects, {cncf} in CNCF"
+    summary_rest = f"{len(prs)} merged pull requests across {projects} projects, "
+    summary_cncf = f"{cncf} in CNCF"
+    summary = summary_rest + summary_cncf
 
     corner = cloud(random.Random(53), [(1010, 66, 210, 46, 2), (1120, 132, 80, 38, 1)], 900, radii=(0.85, 1.05, 1.3))
     # Clear the dots behind the summary however long it gets; for "N pull requests across N projects, N merged"
@@ -220,18 +174,15 @@ def card(theme: str, prs: list[dict], avatars: dict[str, str]) -> str:
             f'<g clip-path="url(#frame)"><g class="driftA">{dot_paths(corner, t["ink"], 0.38)}</g>{label_veil}</g>',
             sparkle(64, 112, 34, t["ink"]),
             f'<text x="114" y="112" class="display" font-size="60" letter-spacing="-1.2" fill="{t["ink"]}">{escape(OSS_HEADING)}</text>',
-            f'<text x="{W - 64}" y="112" text-anchor="end" class="sans" font-size="18" fill="{t["gray"]}">{escape(summary)}</text>',
+            f'<text x="{W - 64}" y="112" text-anchor="end" class="sans" font-size="18">'
+            f'<tspan fill="{t["gray"]}">{escape(summary_rest)}</tspan>'
+            f'<tspan fill="{t["accent"]}">{escape(summary_cncf)}</tspan></text>',
             f'<line x1="64" y1="{top}" x2="{W - 64}" y2="{top}" stroke="{t["hair"]}"/>']
     for i, pr in enumerate(shown):
         y = top + i * row
         owner, name = pr["repo"].split("/", 1)
-        label = LABEL[pr["status"]]
-        label_w = LABEL_WIDTH[label]
-        # merged: an accent dot; shipped (landed through someone else's commit): a gray dot; open: a ring
-        dot = (f'<circle cx="{W - 64 - label_w - 16:.1f}" cy="{y + 47.5}" r="5" '
-               f'fill="{t["accent"] if pr["status"] == "merged" else t["gray"]}"/>' if pr["status"] != "open"
-               else f'<circle cx="{W - 64 - label_w - 16:.1f}" cy="{y + 47.5}" r="4.5" '
-                    f'fill="none" stroke="{t["gray"]}" stroke-width="1.6"/>')
+        label_w = MERGED_WIDTH
+        dot = (f'<circle cx="{W - 64 - label_w - 16:.1f}" cy="{y + 47.5}" r="5" fill="{t["accent"]}"/>')
         g = [f'<defs><clipPath id="a{i}"><circle cx="81" cy="{y + 48}" r="17"/></clipPath></defs>',
              f'<image href="{avatars[owner]}" x="64" y="{y + 31}" width="34" height="34" clip-path="url(#a{i})" filter="url(#mono)" opacity=".9"/>',
              f'<circle cx="81" cy="{y + 48}" r="17" fill="none" stroke="{t["hair"]}"/>',
@@ -239,14 +190,14 @@ def card(theme: str, prs: list[dict], avatars: dict[str, str]) -> str:
              f'<tspan fill="{t["gray"]}">{escape(owner)}/</tspan><tspan fill="{t["ink"]}">{escape(name)}</tspan></text>',
              (f'<text x="{120 + text_width(f"{owner}/{name}", "sansm", 22) + 14:.1f}" y="{y + 41}" '
               f'class="sansm" font-size="13" letter-spacing="1.2" fill="{t["accent"]}">· CNCF ·</text>'
-              if owner in cncf_orgs() else ""),
+              if owner in cncf_set else ""),
              f'<text x="120" y="{y + 74}" class="sans" font-size="20" fill="{t["gray"]}" xml:space="preserve">'
              f'{title_spans(clean_title(pr["title"]), 82, t["soft"])}</text>',
              f'<text x="{W - 64 - label_w - 36:.1f}" y="{y + 54}" text-anchor="end" class="sans" font-size="19" fill="{t["faint"]}">#{pr["number"]}</text>',
              (pin_mark(W - 64 - label_w - 36 - text_width(f"#{pr['number']}", "sans", 19) - 20,
                        y + 38, t["gray"]) if pr.get("pinned") else ""),
              dot,
-             f'<text x="{W - 64}" y="{y + 54}" text-anchor="end" class="sansm" font-size="19" fill="{t["gray"] if pr["status"] == "open" else t["ink"]}">{label}</text>',
+             f'<text x="{W - 64}" y="{y + 54}" text-anchor="end" class="sansm" font-size="19" fill="{t["ink"]}">Merged</text>',
              f'<line x1="64" y1="{y + row}" x2="{W - 64}" y2="{y + row}" stroke="{t["hair"]}"/>']
         body.append(f'<g class="fade" style="animation-delay:{0.1 + i * 0.06:.2f}s">{"".join(g)}</g>')
     if rest > 0:

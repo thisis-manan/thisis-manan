@@ -35,9 +35,13 @@ LINKS = [
 
 # --- Pull requests -----------------------------------------------------------
 
+# How many pull requests to draw. The rest are one "+N more" row.
+SHOWN = 10
+
 # Repositories left out of the list entirely. One "owner/name" per line.
 EXCLUDE_REPOS = [
     "mri-hslr/aurum",
+    "firstcontributions/first-contributions",
 ]
 
 # Optional extra CNCF organizations. The card already reads the public CNCF
@@ -50,16 +54,11 @@ CNCF_ORGS = [
 # Add a line to pin. Delete a line to unpin. Only merged pull requests count;
 # a number that is not merged is skipped.
 PINNED = [
-    ("oras-project/oras", 2505),       # keep referrers with each repository
+    ("oras-project/oras", 2505),       # backup keeps referrers with each repository
     ("oras-project/oras", 2445),       # check an artifact together with its referrers
-    ("oras-project/oras", 2440),       # check several tags in one command
     ("oras-project/oras-go", 1865),    # keep client certificates off HTTPS proxies
-    ("oras-project/oras-go", 1850),    # add Transport.Header for repeated custom headers
-    ("oras-project/oras-go", 1838),    # opt-in limit for unpacking directory layers
-    ("kyverno/kyverno", 18764),        # accept cel.bind in PolicyException validation
-    ("kyverno/kyverno", 17494),        # protect legacy policy CRDs from Helm prune
-    ("jaegertracing/jaeger", 10244),   # resource attributes in shipped telemetry configs
-    ("jaegertracing/jaeger-ui", 4247), # stop incorrect rounding-up of durations
+    ("kyverno/kyverno", 17494),        # stop Helm prune from deleting legacy policy CRDs
+    ("jaegertracing/jaeger", 10244),   # use resource attributes in shipped telemetry configs
 ]
 
 # Heading on the pull-request card. The ✦ is drawn for you.
@@ -67,11 +66,9 @@ OSS_HEADING = "OSS Contributions"
 
 
 # --- Toolbox -----------------------------------------------------------------
-# Heading, and the small line on the right of that heading.
-# The ✦ is drawn for you.
+# Heading on the tools card. The ✦ is drawn for you.
 
-TOOLBOX_HEADING = "Toolbox"
-TOOLBOX_ASIDE = "things I reach for"
+TOOLBOX_HEADING = "Tech stack"
 
 # One row per group: ("Group name", [("icon", "Label"), ...]).
 # "icon" must be a name from scripts/icons.json, for example "go" or "docker".
@@ -99,5 +96,9 @@ FOOTER_LINES = [
 # Same sentence in plain text, for people who do not see the image.
 FOOTER_ALT = "Building backend systems and contributing to open source."
 
-# Small line at the bottom of the footer.
-COPYRIGHT = "© 2026 Manan Agarwal"
+
+def search_query() -> str:
+    """GitHub search used by the card and by the "view all" link. Keep them the same."""
+    query = f"is:pr is:merged author:{GITHUB_USER} -user:{GITHUB_USER}"
+    query += "".join(f" -repo:{repo}" for repo in EXCLUDE_REPOS)
+    return query
